@@ -1,0 +1,121 @@
+AIR UNIVERSITY – KAMRA CAMPUS
+CS-402L: DATA SCIENCE LAB
+LAB 11: DEPLOYMENT & LLM-ASSISTED WORKFLOW
+Task 1: Deploy a Logistic Regression Subscription Predictor
+
+1. LLM PROMPT
+I have a pandas DataFrame named df with columns age, balance (in euros), and y (yes/no).
+Give simple pandas code to count missing values in these columns and count zero balances.
+Should I remove zero balances? Explain your cleaning advice in two sentences.
+
+2. LLM SUGGESTION
+Use:
+    df[["age", "balance", "y"]].isna().sum()
+    (df["balance"] == 0).sum()
+
+Do not remove zero balances automatically. A zero balance can be a valid account balance.
+Remove only rows with missing values in the columns required for this lab.
+
+3. VERIFICATION USING THE ACTUAL DATASET
+Dataset: UCI Bank Marketing bank.csv (semicolon-separated)
+
+Dataset rows: 4521
+Missing values:
+    age        0
+    balance    0
+    y          0
+Zero balances: 357
+
+Independent verification:
+    Missing balance (check): 0
+    Zero balances (check): 357
+Rows after cleaning: 4521
+
+Decision:
+The LLM's two checks agree with the independent checks. I accepted the checking method and
+cleaning advice. I kept all 357 zero-balance records because zero is a possible real balance,
+not automatically missing data. No rows were removed because the required columns contained
+no missing values.
+
+4. MODEL TRAINING AND SAVING
+Features: age, balance
+Target mapping: no = 0, yes = 1
+Train/test split: 80% / 20%
+random_state: 42
+stratify: y
+Pipeline: StandardScaler + LogisticRegression(max_iter=1000)
+
+Training: 3616
+Testing: 905
+Test accuracy: 0.885
+Model saved: logistic_model.joblib
+
+5. STREAMLIT APP TESTS
+Test Case 1:
+    Age: 35
+    Balance (EUR): 1000
+    Prediction: No
+    Probability of subscription (Yes): 10.62%
+
+Test Case 2:
+    Age: 50
+    Balance (EUR): 0
+    Prediction: No
+    Probability of subscription (Yes): 12.32%
+
+Note: The values above are the actual predictions from the pipeline trained with the
+provided bank.csv, using the lab's specified split and settings. Capture screenshots of
+the running Streamlit app for both test cases and save them as:
+    prediction1.png
+    prediction2.png
+
+6. REFLECTION QUESTIONS
+Q1. Why do we save the fitted pipeline instead of only the logistic regression classifier?
+We save the complete pipeline because it includes both the fitted StandardScaler and the
+Logistic Regression model. This ensures new input data is scaled in the same way as the
+training data when the model is loaded.
+
+Q2. What does the subscription probability in the Streamlit app represent?
+It is the model's estimated probability that the customer belongs to class 1, meaning the
+customer subscribes to a term deposit. It is displayed as a percentage.
+
+Q3. How did you verify the LLM's suggestion, and why should zero balances not be removed
+automatically?
+I compared the LLM's missing-value and zero-balance counts with independent checks using
+count() and len(df[df["balance"] == 0]); both pairs matched. Zero balances may be genuine
+account balances, so they should not be treated as missing without evidence.
+
+7. COMMANDS RUN
+    python -m pip install pandas scikit-learn joblib streamlit
+    python task1_deployment.py --train
+    python -m streamlit run task1_deployment.py
+
+Streamlit local address (normally):
+    http://localhost:8501
+
+To stop the app:
+    Ctrl+C
+
+8. SAVED FILES / SUBMISSION CHECKLIST
+[✓] task1_deployment.py
+[✓] logistic_model.joblib
+[✓] task1_results.txt
+[ ] prediction1.png (capture from the running app)
+[ ] prediction2.png (capture from the running app)
+[✓] bank.csv (keep locally; do not commit it to GitHub)
+
+9. GIT SUBMISSION
+Create an empty GitHub repository named Lab_11. Open Git Bash in this Lab_11 folder,
+then run:
+
+    git init
+    git branch -M main
+    git add task1_deployment.py logistic_model.joblib task1_results.txt
+    git add prediction1.png prediction2.png
+    git commit -m "Add Task 1: logistic regression deployment"
+    git remote add origin https://github.com/USERNAME/Lab_11.git
+    git push -u origin main
+    git log --oneline
+
+Replace USERNAME with your GitHub username. Do not add bank.csv if following the lab's
+instruction to keep the dataset locally. Submit the GitHub repository URL to the instructor.
